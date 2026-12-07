@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Волшебный лес — учим слоги</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(180deg, #87ceeb 0%, #b5e3a8 60%, #7cb342 100%);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .forest-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #task-board {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff8dc;
+            border: 4px solid #8b4513;
+            border-radius: 20px;
+            padding: 15px 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 100;
+            text-align: center;
+            min-width: 380px;
+            transition: opacity 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #task-message {
+            color: #8b4513;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #task-syllable {
+            font-size: 52px;
+            font-weight: 900;
+            color: #c0392b;
+            letter-spacing: 8px;
+            text-shadow: 2px 2px 0 #fff;
+            margin: 5px 0 15px 0;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        #task-syllable.visible {
+            opacity: 1;
+        }
+
+        #board-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 17px;
+            font-weight: bold;
+            color: #fff;
+            background: #27ae60;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #1e8449, 0 6px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .btn-small:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #1e8449, 0 2px 2px rgba(0,0,0,0.2);
+        }
+
+        .btn-small:disabled {
+            background: #95a5a6;
+            box-shadow: 0 4px 0 #7f8c8d;
+            cursor: not-allowed;
+            color: #ecf0f1;
+        }
+
+        .btn-small.view {
+            background: #f39c12;
+            box-shadow: 0 4px 0 #d68910, 0 6px 6px rgba(0,0,0,0.2);
+        }
+        .btn-small.view:active {
+            box-shadow: 0 0 0 #d68910, 0 2px 2px rgba(0,0,0,0.2);
+        }
+
+        .btn-small.next {
+            background: #2980b9;
+            box-shadow: 0 4px 0 #1f618d, 0 6px 6px rgba(0,0,0,0.2);
+        }
+        .btn-small.next:active {
+            box-shadow: 0 0 0 #1f618d, 0 2px 2px rgba(0,0,0,0.2);
+        }
+
+        /* Птицы в небе — крылья вплотную, без пробелов и letter-spacing */
+        .sky-bird {
+            position: absolute;
+            font-size: 26px;
+            color: #2c3e50;
+            z-index: 5;
+            animation: floatBird 4s ease-in-out infinite;
+            white-space: nowrap;
+        }
+        .sky-bird.left  { top: 5%;  left: 6%;  animation-delay: 0s; }
+        .sky-bird.left2 { top: 10%; left: 10%; animation-delay: 1s; font-size: 22px; }
+        .sky-bird.left3 { top: 7%;  left: 16%; animation-delay: 2s; font-size: 18px; }
+        .sky-bird.left4 { top: 12%; left: 20%; animation-delay: 3s; font-size: 20px; }
+        .sky-bird.right  { top: 6%;  right: 6%;  animation-delay: 0.5s; }
+        .sky-bird.right2 { top: 11%; right: 10%; animation-delay: 1.5s; font-size: 22px; }
+        .sky-bird.right3 { top: 8%;  right: 16%; animation-delay: 2.5s; font-size: 18px; }
+        .sky-bird.right4 { top: 13%; right: 20%; animation-delay: 3.5s; font-size: 20px; }
+
+        @keyframes floatBird {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-12px) translateX(8px); }
+        }
+
+        #animal {
+            position: absolute;
+            right: 10%;
+            top: 45%;
+            font-size: 120px;
+            z-index: 50;
+            filter: drop-shadow(3px 5px 5px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+
+        #animal.happy {
+            animation: happyJump 0.6s ease;
+        }
+
+        @keyframes happyJump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.2); }
+        }
+
+        #speech-bubble {
+            position: absolute;
+            right: 8%;
+            top: 38%;
+            background: #fff;
+            border: 3px solid #333;
+            border-radius: 20px;
+            padding: 10px 18px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            z-index: 60;
+            opacity: 0;
+            transition: opacity 0.4s;
+            max-width: 200px;
+            text-align: center;
+        }
+
+        #speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            right: 30px;
+            border-width: 15px 10px 0;
+            border-style: solid;
+            border-color: #fff transparent transparent;
+        }
+
+        #speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -19px;
+            right: 28px;
+            border-width: 17px 12px 0;
+            border-style: solid;
+            border-color: #333 transparent transparent;
+        }
+
+        #speech-bubble.show {
+            opacity: 1;
+        }
+
+        #word-builder-wrapper {
+            position: absolute;
+            bottom: 14%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: rgba(255, 248, 220, 0.9);
+            border: 4px dashed #8b4513;
+            border-radius: 20px;
+            z-index: 80;
+            min-height: 90px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #word-builder {
+            display: flex;
+            gap: 15px;
+        }
+
+        .slot {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.6);
+            border: 3px solid #8b4513;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: 900;
+            color: #8b4513;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot .letter-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 42px;
+            font-weight: 900;
+            color: #c0392b;
+            opacity: 0;
+        }
+
+        .slot.filled .letter-inner {
+            animation: dropFromTop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes dropFromTop {
+            0% { 
+                transform: translate(-50%, -250%); 
+                opacity: 0; 
+            }
+            50% { 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translate(-50%, -50%); 
+                opacity: 1; 
+            }
+        }
+
+        #adult-instruction {
+            position: absolute;
+            bottom: 4%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #00008b;
+            font-family: 'Arial', sans-serif;
+            font-weight: bold;
+            font-size: 22px;
+            text-align: center;
+            z-index: 80;
+            width: 90%;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.8);
+        }
+
+        #apples-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 200; 
+            pointer-events: none;
+        }
+
+        /* Яблоко центрируется в точке (left, top). Размер увеличен. */
+        .apple {
+            position: absolute;
+            width: min(64px, 8.5vmin);
+            height: min(64px, 8.5vmin);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: min(52px, 7vmin);
+            cursor: grab;
+            pointer-events: auto;
+            transition: transform 0.2s ease, opacity 0.3s ease;
+            filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.3));
+            z-index: 45;
+            touch-action: none;
+            transform: translate(-50%, -50%);
+        }
+
+        .apple:active {
+            cursor: grabbing;
+        }
+
+        .apple-letter {
+            position: absolute;
+            font-size: min(27px, 3.5vmin);
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+            pointer-events: none;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #error-message {
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            background: #ffcccc;
+            color: #cc0000;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 18px;
+            border: 3px solid #cc0000;
+            display: none;
+            z-index: 500;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            animation: shake 0.5s;
+            text-align: center;
+            max-width: 200px;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* ===== Финальная страница — эстетичное оформление ===== */
+        #final-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 248, 220, 0.98);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px 20px 40px 20px;
+        }
+
+        /* Компактная карточка под контентом, чтобы убрать «пустоту» сверху */
+        #final-screen .final-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.55);
+            border: 3px solid rgba(139, 69, 19, 0.25);
+            border-radius: 28px;
+            padding: clamp(18px, 3vmin, 34px) clamp(22px, 4vmin, 48px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 92vw;
+        }
+
+        #final-screen h1 {
+            font-size: clamp(44px, 7vmin, 72px);
+            color: #8b4513;
+            margin: 0 0 clamp(10px, 1.6vmin, 18px) 0;
+            text-shadow: 3px 3px 0 #fff;
+            animation: bounceIn 1s ease;
+            line-height: 1.1;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #final-screen p {
+            font-size: clamp(22px, 3.4vmin, 34px);
+            color: #145a32;
+            margin: 0 0 clamp(8px, 1.4vmin, 14px) 0;
+            line-height: 1.4;
+            font-weight: bold;
+        }
+
+        #final-score {
+            color: #DC143C !important;
+            font-weight: 900 !important;
+            font-size: clamp(30px, 4.6vmin, 46px) !important;
+            margin: clamp(6px, 1.2vmin, 12px) 0 clamp(6px, 1.2vmin, 12px) 0 !important;
+        }
+
+        #final-animals {
+            font-size: clamp(48px, 8vmin, 76px);
+            margin: clamp(10px, 2vmin, 22px) 0;
+            letter-spacing: clamp(8px, 1.6vmin, 18px);
+            animation: floatAnimals 3s ease-in-out infinite;
+            line-height: 1;
+        }
+
+        @keyframes floatAnimals {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        #restart-btn {
+            margin-top: clamp(16px, 2.6vmin, 30px);
+            padding: clamp(12px, 1.8vmin, 16px) clamp(32px, 5vmin, 52px);
+            font-size: clamp(20px, 2.8vmin, 26px);
+            font-weight: bold;
+            color: #fff;
+            background: #e67e22;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #d35400, 0 10px 10px rgba(0,0,0,0.2);
+            animation: bounceIn 1.2s ease;
+            z-index: 1001;
+        }
+
+        #restart-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #d35400, 0 5px 5px rgba(0,0,0,0.2);
+        }
+        /* ===== конец финальной страницы ===== */
+
+        .final-tree {
+            position: absolute;
+            bottom: 60px;
+            z-index: 900;
+            filter: drop-shadow(5px 5px 10px rgba(0,0,0,0.3));
+            transform: scale(1.9);
+            transform-origin: bottom center;
+        }
+        .final-tree.left { left: 6%; }
+        .final-tree.right { right: 6%; }
+        
+        .final-apple {
+            position: absolute;
+            font-size: 35px;
+            animation: sway 3s ease-in-out infinite;
+            z-index: 901;
+        }
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .heart {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1100;
+            animation: floatUp linear forwards;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+        }
+
+        #level-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #fff8dc;
+            border: 3px solid #8b4513;
+            border-radius: 15px;
+            padding: 8px 18px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #8b4513;
+            z-index: 100;
+        }
+
+        #errors-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #fff8dc;
+            border: 3px solid #8b4513;
+            border-radius: 15px;
+            padding: 8px 18px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #c0392b;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <svg class="forest-bg" viewBox="0 0 800 600" preserveAspectRatio="none">
+        <rect x="0" y="0" width="800" height="350" fill="#87ceeb"/>
+        <circle cx="100" cy="80" r="40" fill="#ffeb3b"/>
+        <circle cx="100" cy="80" r="50" fill="#ffeb3b" opacity="0.3"/>
+        <g fill="#fff" opacity="0.9">
+            <ellipse cx="250" cy="70" rx="40" ry="18"/>
+            <ellipse cx="280" cy="65" rx="30" ry="15"/>
+            <ellipse cx="600" cy="100" rx="45" ry="20"/>
+            <ellipse cx="630" cy="95" rx="30" ry="15"/>
+        </g>
+        <rect x="0" y="350" width="800" height="250" fill="#7cb342"/>
+        <rect x="0" y="350" width="800" height="20" fill="#558b2f"/>
+        
+        <g id="tree1" transform="translate(120, 200)">
+            <rect x="-15" y="80" width="30" height="120" fill="#6d4c41"/>
+            <circle cx="0" cy="60" r="70" fill="#2e7d32"/>
+            <circle cx="-40" cy="80" r="50" fill="#388e3c"/>
+            <circle cx="40" cy="80" r="50" fill="#388e3c"/>
+            <circle cx="0" cy="30" r="45" fill="#43a047"/>
+        </g>
+        <g id="tree2" transform="translate(300, 180)">
+            <rect x="-18" y="90" width="36" height="140" fill="#5d4037"/>
+            <circle cx="0" cy="70" r="80" fill="#1b5e20"/>
+            <circle cx="-50" cy="90" r="55" fill="#2e7d32"/>
+            <circle cx="50" cy="90" r="55" fill="#2e7d32"/>
+            <circle cx="0" cy="30" r="50" fill="#388e3c"/>
+        </g>
+        <g id="tree3" transform="translate(550, 220)">
+            <rect x="-14" y="70" width="28" height="110" fill="#6d4c41"/>
+            <circle cx="0" cy="50" r="65" fill="#2e7d32"/>
+            <circle cx="-35" cy="70" r="45" fill="#388e3c"/>
+            <circle cx="35" cy="70" r="45" fill="#388e3c"/>
+            <circle cx="0" cy="20" r="40" fill="#43a047"/>
+        </g>
+        
+        <g>
+            <circle cx="50" cy="420" r="6" fill="#e91e63"/>
+            <circle cx="150" cy="450" r="6" fill="#ffeb3b"/>
+            <circle cx="250" cy="430" r="6" fill="#9c27b0"/>
+            <circle cx="400" cy="460" r="6" fill="#ff5722"/>
+            <circle cx="650" cy="440" r="6" fill="#e91e63"/>
+            <circle cx="750" cy="470" r="6" fill="#ffeb3b"/>
+            <circle cx="80" cy="480" r="5" fill="#00bcd4"/>
+            <circle cx="200" cy="500" r="7" fill="#ff9800"/>
+            <circle cx="320" cy="440" r="5" fill="#e91e63"/>
+            <circle cx="450" cy="520" r="6" fill="#9c27b0"/>
+            <circle cx="550" cy="490" r="5" fill="#ffeb3b"/>
+            <circle cx="700" cy="510" r="7" fill="#00bcd4"/>
+            <circle cx="120" cy="550" r="6" fill="#ff5722"/>
+            <circle cx="280" cy="560" r="5" fill="#4caf50"/>
+            <circle cx="380" cy="540" r="6" fill="#ff9800"/>
+            <circle cx="500" cy="450" r="5" fill="#e91e63"/>
+            <circle cx="600" cy="550" r="7" fill="#9c27b0"/>
+            <circle cx="780" cy="540" r="5" fill="#00bcd4"/>
+            <circle cx="30" cy="510" r="6" fill="#ffeb3b"/>
+            <circle cx="180" cy="390" r="5" fill="#ff5722"/>
+            <circle cx="350" cy="580" r="6" fill="#4caf50"/>
+            <circle cx="480" cy="580" r="5" fill="#ff9800"/>
+            <circle cx="680" cy="390" r="6" fill="#e91e63"/>
+            <circle cx="720" cy="580" r="5" fill="#9c27b0"/>
+        </g>
+    </svg>
+
+    <!-- Птицы в небе: крылья вплотную, по 4 слева и справа -->
+    <div class="sky-bird left">◠◠</div>
+    <div class="sky-bird left2">◠◠</div>
+    <div class="sky-bird left3">◠◠</div>
+    <div class="sky-bird left4">◠◠</div>
+    <div class="sky-bird right">◠◠</div>
+    <div class="sky-bird right2">◠◠</div>
+    <div class="sky-bird right3">◠◠</div>
+    <div class="sky-bird right4">◠◠</div>
+
+    <div id="level-indicator">Страница: <span id="level-num">1</span>/5</div>
+    <div id="errors-counter">Ошибок: <span id="errors-num">0</span></div>
+
+    <div id="task-board">
+        <div id="task-message">Собери слог:</div>
+        <div id="task-syllable">МА</div>
+        <div id="board-buttons">
+            <button id="btn-start" class="btn-small">Старт</button>
+            <button id="btn-view" class="btn-small view">Посмотреть слог</button>
+            <button id="btn-next" class="btn-small next" disabled>Далее</button>
+        </div>
+    </div>
+
+    <div id="speech-bubble">Покорми меня!</div>
+    <div id="animal">🐘</div>
+    <div id="apples-container"></div>
+    <div id="word-builder-wrapper">
+        <div id="word-builder"></div>
+    </div>
+    
+    <div id="adult-instruction">Взрослый читает команды в таблице, нажимая каждый раз на кнопку "Старт"</div>
+    <div id="error-message">Ошибка!</div>
+
+    <div id="final-screen">
+        <div class="final-content">
+            <h1>🌟 Молодец! 🌟</h1>
+            <div id="final-animals">🐘 🐕 🐇 🦛 🐓</div>
+            <p>Ты покормил всех зверят в волшебном лесу!</p>
+            <p id="final-score">Допущено ошибок – 0</p>
+            <button id="restart-btn">Играть снова</button>
+        </div>
+
+        <div class="final-tree left">
+            <svg width="180" height="220" viewBox="0 0 180 220">
+                <rect x="75" y="120" width="30" height="100" fill="#6d4c41"/>
+                <circle cx="90" cy="90" r="70" fill="#2e7d32"/>
+                <circle cx="50" cy="110" r="50" fill="#388e3c"/>
+                <circle cx="130" cy="110" r="50" fill="#388e3c"/>
+                <circle cx="90" cy="60" r="45" fill="#43a047"/>
+            </svg>
+            <span class="final-apple" style="top: 25px; left: 45px;">🍎</span>
+            <span class="final-apple" style="top: 45px; left: 115px;">🍎</span>
+            <span class="final-apple" style="top: 70px; left: 65px;">🍎</span>
+            <span class="final-apple" style="top: 90px; left: 110px;">🍎</span>
+        </div>
+        <div class="final-tree right">
+            <svg width="180" height="220" viewBox="0 0 180 220">
+                <rect x="75" y="120" width="30" height="100" fill="#6d4c41"/>
+                <circle cx="90" cy="90" r="70" fill="#2e7d32"/>
+                <circle cx="50" cy="110" r="50" fill="#388e3c"/>
+                <circle cx="130" cy="110" r="50" fill="#388e3c"/>
+                <circle cx="90" cy="60" r="45" fill="#43a047"/>
+            </svg>
+            <span class="final-apple" style="top: 25px; right: 45px;">🍎</span>
+            <span class="final-apple" style="top: 45px; right: 115px;">🍎</span>
+            <span class="final-apple" style="top: 70px; right: 65px;">🍎</span>
+            <span class="final-apple" style="top: 90px; right: 110px;">🍎</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pagesData = [
+        { animal: "🐘", syllables: ["МА", "УМ", "ИМ", "ОН"] },
+        { animal: "🐕", syllables: ["ЫМ", "АН", "ОМ", "УН"] },
+        { animal: "🐇", syllables: ["МО", "НО", "ИН", "НА"] },
+        { animal: "🦛", syllables: ["ЫН", "НУ", "ОМ", "УН"] },
+        { animal: "🐓", syllables: ["АМ", "НЫ", "МО", "НИ"] }
+    ];
+
+    const targetLettersPool = ["М", "Н", "А", "О", "У", "Ы", "И"];
+    const distractors = ["Р", "Л", "Д", "Б", "В", "Г", "Ж", "З", "К", "С", "Т", "Ф", "Х", "Ц", "Ч", "Ш", "Щ", "Э", "Ю", "Я"];
+
+    const applePositions = [
+        // Дерево 1 (левое)
+        {x: 10,   y: 38},
+        {x: 15,   y: 36},
+        {x: 20,   y: 38},
+        {x: 9,    y: 45},
+        {x: 15,   y: 44},
+        {x: 21,   y: 45},
+        {x: 12,   y: 51},
+        {x: 18,   y: 51},
+
+        // Дерево 2 (среднее)
+        {x: 31,   y: 36},
+        {x: 37.5, y: 34},
+        {x: 44,   y: 36},
+        {x: 30,   y: 43},
+        {x: 37.5, y: 42},
+        {x: 45,   y: 43},
+        {x: 33.5, y: 50},
+        {x: 41.5, y: 50},
+
+        // Дерево 3 (правое)
+        {x: 65,   y: 39},
+        {x: 69,   y: 39},
+        {x: 63,   y: 45},
+        {x: 68.5, y: 44},
+        {x: 74,   y: 45},
+        {x: 61.5, y: 50},
+        {x: 66.5, y: 51},
+        {x: 72,   y: 51}
+    ];
+
+    let currentPage = 0;
+    let currentSyllableIndex = 0;
+    let totalErrors = 0;
+    let collectedLetters = [];
+    let audioContext = null;
+    let syllableTimer = null;
+    let finalHeartsInterval = null;
+
+    const taskMessage = document.getElementById('task-message');
+    const taskSyllable = document.getElementById('task-syllable');
+    const btnStart = document.getElementById('btn-start');
+    const btnView = document.getElementById('btn-view');
+    const btnNext = document.getElementById('btn-next');
+    const animal = document.getElementById('animal');
+    const speechBubble = document.getElementById('speech-bubble');
+    const applesContainer = document.getElementById('apples-container');
+    const wordBuilder = document.getElementById('word-builder');
+    const errorMessage = document.getElementById('error-message');
+    const levelNum = document.getElementById('level-num');
+    const errorsNum = document.getElementById('errors-num');
+    const finalScreen = document.getElementById('final-screen');
+    const finalScore = document.getElementById('final-score');
+    const restartBtn = document.getElementById('restart-btn');
+    const taskBoard = document.getElementById('task-board');
+
+    function initAudio() {
+        if (!audioContext) {
+            try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); } 
+            catch(e) { console.log('Audio not supported'); }
+        }
+    }
+
+    function playSound(freq, duration, type = 'triangle') {
+        if (!audioContext) initAudio();
+        if (!audioContext) return;
+        const now = audioContext.currentTime;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start(now);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+        osc.stop(now + duration);
+    }
+
+    function playWinSound() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, i) => setTimeout(() => playSound(freq, 0.3), i * 100));
+    }
+
+    function playErrorSound() {
+        playSound(200, 0.3, 'sawtooth');
+    }
+
+    function speakPhrase(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.2;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function speakError(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 1.1;
+            utterance.pitch = 1.0;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function showSyllableTemporarily() {
+        if (syllableTimer) clearTimeout(syllableTimer);
+        taskSyllable.classList.add('visible');
+        syllableTimer = setTimeout(() => {
+            taskSyllable.classList.remove('visible');
+        }, 3500);
+    }
+
+    function loadTask() {
+        if (syllableTimer) clearTimeout(syllableTimer);
+        
+        const page = pagesData[currentPage];
+        const syllable = page.syllables[currentSyllableIndex];
+        
+        levelNum.textContent = currentPage + 1;
+        errorsNum.textContent = totalErrors;
+        
+        animal.textContent = page.animal;
+        taskMessage.textContent = "Собери слог:";
+        taskSyllable.textContent = syllable;
+        taskSyllable.classList.remove('visible');
+        
+        speechBubble.textContent = "Покорми меня!";
+        speechBubble.classList.add('show');
+        
+        collectedLetters = [];
+        applesContainer.innerHTML = '';
+        wordBuilder.innerHTML = '';
+        
+        btnStart.disabled = false;
+        btnView.disabled = false;
+        btnNext.disabled = true;
+        btnNext.classList.remove('next');
+        errorMessage.style.display = 'none';
+        taskBoard.style.display = 'flex';
+
+        for (let i = 0; i < 2; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'slot';
+            slot.dataset.index = i;
+            const letterInner = document.createElement('span');
+            letterInner.className = 'letter-inner';
+            slot.appendChild(letterInner);
+            wordBuilder.appendChild(slot);
+        }
+
+        let lettersForApples = [...syllable];
+        const fullPool = [...targetLettersPool, ...distractors];
+        while (lettersForApples.length < 24) {
+            const randomLetter = fullPool[Math.floor(Math.random() * fullPool.length)];
+            lettersForApples.push(randomLetter);
+        }
+        lettersForApples.sort(() => Math.random() - 0.5);
+
+        lettersForApples.forEach((letter, index) => {
+            createApple(letter, applePositions[index].x, applePositions[index].y);
+        });
+    }
+
+    function createApple(letter, xPercent, yPercent) {
+        const apple = document.createElement('div');
+        apple.className = 'apple';
+        apple.style.left = xPercent + '%';
+        apple.style.top = yPercent + '%';
+        apple.innerHTML = `🍎<span class="apple-letter">${letter}</span>`;
+        apple.dataset.letter = letter;
+        apple.dataset.initialLeft = xPercent + '%';
+        apple.dataset.initialTop = yPercent + '%';
+
+        apple.addEventListener('pointerdown', handleAppleDown);
+        applesContainer.appendChild(apple);
+    }
+
+    let isDragging = false;
+    let draggedApple = null;
+    let startX, startY, initialLeft, initialTop;
+
+    function handleAppleDown(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        initAudio();
+        
+        if (isDragging && draggedApple && draggedApple !== e.currentTarget) {
+            draggedApple.releasePointerCapture(draggedApple.pointerId);
+            returnAppleToStart(draggedApple);
+        }
+        
+        isDragging = true;
+        draggedApple = e.currentTarget;
+        draggedApple.setPointerCapture(e.pointerId);
+
+        startX = e.clientX;
+        startY = e.clientY;
+        initialLeft = parseFloat(draggedApple.dataset.initialLeft);
+        initialTop = parseFloat(draggedApple.dataset.initialTop);
+
+        draggedApple.style.zIndex = 10000;
+        draggedApple.style.transition = 'none';
+
+        draggedApple.addEventListener('pointermove', handleAppleMove);
+        draggedApple.addEventListener('pointerup', handleAppleUp);
+        draggedApple.addEventListener('pointercancel', handleAppleUp);
+    }
+
+    function handleAppleMove(e) {
+        if (!isDragging || !draggedApple) return;
+        e.preventDefault();
+        const container = document.getElementById('game-container');
+        const rect = container.getBoundingClientRect();
+        const dx = ((e.clientX - startX) / rect.width) * 100;
+        const dy = ((e.clientY - startY) / rect.height) * 100;
+        
+        let newLeft = initialLeft + dx;
+        let newTop = initialTop + dy;
+        
+        newLeft = Math.max(4, Math.min(96, newLeft));
+        newTop = Math.max(4, Math.min(96, newTop));
+        
+        draggedApple.style.left = newLeft + '%';
+        draggedApple.style.top = newTop + '%';
+    }
+
+    function handleAppleUp(e) {
+        if (!isDragging || !draggedApple) return;
+        isDragging = false;
+        const apple = draggedApple;
+        apple.releasePointerCapture(e.pointerId);
+        apple.removeEventListener('pointermove', handleAppleMove);
+        apple.removeEventListener('pointerup', handleAppleUp);
+        apple.removeEventListener('pointercancel', handleAppleUp);
+        
+        checkAppleDrop(apple);
+    }
+
+    function checkAppleDrop(apple) {
+        const appleRect = apple.getBoundingClientRect();
+        const appleCenterX = appleRect.left + appleRect.width / 2;
+        const appleCenterY = appleRect.top + appleRect.height / 2;
+
+        let targetSlot = null;
+        for (let i = 0; i < wordBuilder.children.length; i++) {
+            const slot = wordBuilder.children[i];
+            const slotRect = slot.getBoundingClientRect();
+            
+            if (appleCenterX >= slotRect.left && appleCenterX <= slotRect.right &&
+                appleCenterY >= slotRect.top && appleCenterY <= slotRect.bottom) {
+                targetSlot = slot;
+                break;
+            }
+        }
+
+        if (targetSlot) {
+            const index = Array.from(wordBuilder.children).indexOf(targetSlot);
+            const letter = apple.dataset.letter;
+            const syllable = pagesData[currentPage].syllables[currentSyllableIndex];
+
+            if (index < 2 && syllable[index] === letter && !targetSlot.classList.contains('filled')) {
+                playSound(600, 0.15);
+                
+                const containerRect = document.getElementById('game-container').getBoundingClientRect();
+                const slotRect = targetSlot.getBoundingClientRect();
+                
+                const targetLeft = ((slotRect.left + slotRect.width / 2 - containerRect.left) / containerRect.width) * 100;
+                const targetTop = ((slotRect.top + slotRect.height / 2 - containerRect.top) / containerRect.height) * 100;
+
+                apple.style.zIndex = 10000;
+                apple.style.transition = 'all 0.3s ease-in';
+                apple.style.left = targetLeft + '%';
+                apple.style.top = targetTop + '%';
+                apple.style.transform = 'translate(-50%, -50%) scale(0.3)';
+                apple.style.opacity = '0';
+                apple.style.pointerEvents = 'none';
+                
+                const letterInner = targetSlot.querySelector('.letter-inner');
+                letterInner.textContent = letter;
+                targetSlot.classList.add('filled');
+                
+                collectedLetters.push(letter);
+
+                if (collectedLetters.length === 2) {
+                    btnStart.disabled = true;
+                    btnNext.disabled = false;
+                    btnNext.classList.add('next');
+                    speakPhrase("Молодец!");
+                }
+            } else {
+                totalErrors++;
+                errorsNum.textContent = totalErrors;
+                playErrorSound();
+                speakError("Ошибка!");
+                showError("Ошибка!");
+                returnAppleToStart(apple);
+            }
+        } else {
+            returnAppleToStart(apple);
+        }
+    }
+
+    function returnAppleToStart(apple) {
+        apple.style.transition = 'all 0.3s ease';
+        apple.style.left = apple.dataset.initialLeft;
+        apple.style.top = apple.dataset.initialTop;
+        apple.style.zIndex = 45;
+        apple.style.transform = 'translate(-50%, -50%) scale(1)';
+        apple.style.opacity = '1';
+    }
+
+    function showError(msg) {
+        errorMessage.textContent = msg;
+        errorMessage.style.display = 'block';
+        setTimeout(() => { errorMessage.style.display = 'none'; }, 1200);
+    }
+
+    btnStart.addEventListener('click', () => {
+        showSyllableTemporarily();
+        speechBubble.classList.add('show');
+        btnStart.disabled = true;
+    });
+
+    btnView.addEventListener('click', () => {
+        showSyllableTemporarily();
+    });
+
+    btnNext.addEventListener('click', () => {
+        createHearts();
+        
+        animal.classList.add('happy');
+        speechBubble.textContent = 'Вкусно! Спасибо! ❤️';
+        speakPhrase("Вкусно! Спасибо!");
+
+        setTimeout(() => {
+            animal.classList.remove('happy');
+            currentSyllableIndex++;
+            
+            if (currentSyllableIndex >= pagesData[currentPage].syllables.length) {
+                currentPage++;
+                currentSyllableIndex = 0;
+            }
+
+            if (currentPage >= pagesData.length) {
+                showFinalScreen();
+            } else {
+                loadTask();
+            }
+        }, 1500);
+    });
+
+    function createHearts() {
+        const container = document.getElementById('game-container');
+        const hearts = ['❤️', '💚', '💛', '💙', '💜', '🧡', '💖'];
+        const animalRect = animal.getBoundingClientRect();
+        
+        for (let i = 0; i < 15; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+            
+            const randomX = (Math.random() - 0.5) * 200; 
+            const randomY = (Math.random() - 0.5) * 100;
+            
+            heart.style.left = (animalRect.left + animalRect.width / 2 + randomX) + 'px';
+            heart.style.top = (animalRect.top + randomY) + 'px';
+            
+            heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            heart.style.animationDelay = (i * 0.15) + 's';
+            
+            container.appendChild(heart);
+            setTimeout(() => { if(heart.parentNode) heart.remove(); }, 4000);
+        }
+    }
+
+    function showFinalScreen() {
+        taskBoard.style.display = 'none';
+        document.getElementById('adult-instruction').style.display = 'none';
+        document.getElementById('level-indicator').style.display = 'none';
+        document.getElementById('errors-counter').style.display = 'none';
+        applesContainer.innerHTML = '';
+        wordBuilder.innerHTML = '';
+        animal.style.display = 'none';
+        speechBubble.style.display = 'none';
+
+        finalScreen.style.display = 'flex';
+        finalScore.textContent = `Допущено ошибок – ${totalErrors}`;
+        playWinSound();
+        setTimeout(() => playWinSound(), 400);
+        
+        if (finalHeartsInterval) clearInterval(finalHeartsInterval);
+        
+        finalHeartsInterval = setInterval(() => {
+            const container = document.getElementById('game-container');
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            const hearts = ['❤️', '💖', '💚', '💛', '💙', '💜'];
+            heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+            
+            heart.style.left = (Math.random() * 90 + 5) + 'vw';
+            heart.style.top = '100vh';
+            heart.style.fontSize = (Math.random() * 20 + 24) + 'px';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            
+            container.appendChild(heart);
+            
+            setTimeout(() => { 
+                if(heart.parentNode) heart.remove(); 
+            }, 5000);
+        }, 300);
+    }
+
+    restartBtn.addEventListener('click', () => {
+        if (finalHeartsInterval) {
+            clearInterval(finalHeartsInterval);
+            finalHeartsInterval = null;
+        }
+        
+        document.querySelectorAll('.heart').forEach(h => {
+            if(h.parentNode) h.remove();
+        });
+        
+        currentPage = 0;
+        currentSyllableIndex = 0;
+        totalErrors = 0;
+        
+        taskBoard.style.display = 'flex';
+        document.getElementById('adult-instruction').style.display = 'block';
+        document.getElementById('level-indicator').style.display = 'block';
+        document.getElementById('errors-counter').style.display = 'block';
+        animal.style.display = 'block';
+        speechBubble.style.display = 'block';
+        
+        finalScreen.style.display = 'none';
+        loadTask();
+    });
+
+    animal.addEventListener('click', () => {
+        speechBubble.classList.add('show');
+    });
+
+    loadTask();
+</script>
+
+</body>
+</html>
